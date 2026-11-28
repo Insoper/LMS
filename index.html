@@ -3,139 +3,287 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
 <title>Portal LMS</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://drive.google.com">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--text:#1b2430;--mut:#667085;--line:#e3e7ee;--pri:#1f6feb;--ok:#12a150;--bad:#d92d20}
-@media (prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#171e27;--text:#e8edf3;--mut:#93a0b2;--line:#273140;--pri:#5b9bff;--ok:#3ccf7e;--bad:#ff6b5e;color-scheme:dark}}
+:root{--bg:#eef2f1;--card:#fff;--text:#12201e;--mut:#5d706c;--line:#dbe4e2;--pri:#0f766e;--on:#fff;--acc:#f59e0b;--soft:#e3f1ee;--ok:#12a150;--bad:#d92d20;--sh:0 1px 2px rgba(18,32,30,.06),0 6px 20px rgba(18,32,30,.05);color-scheme:light}
+:root[data-theme=dark]{--bg:#0c1413;--card:#131d1c;--text:#e6f0ee;--mut:#8fa5a1;--line:#233432;--pri:#2dd4bf;--on:#04201c;--acc:#fbbf24;--soft:#17302d;--ok:#3ccf7e;--bad:#ff6b5e;--sh:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
-header span{color:var(--mut);font-size:14px;display:flex;gap:10px;align-items:center}
+[hidden]{display:none!important}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+h1,h2,h3{font-family:ui-serif,Georgia,"Times New Roman",serif;letter-spacing:-.01em;margin:16px 0 6px;line-height:1.25}
+h2.t0{margin-top:0;font-size:26px}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--acc);z-index:99;opacity:0;transition:width .4s ease,opacity .3s}
+header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 20px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header b{font-family:ui-serif,Georgia,serif;font-size:18px}
+.who{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--pri);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:13px}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;max-width:1200px;margin:16px auto;padding:0 16px}
-@media (max-width:860px){.wrap{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.wrap.nocs aside{order:-1}.who span.nm{display:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;box-shadow:var(--sh)}
 .full{grid-column:1/-1;overflow-x:auto}
-.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;-webkit-user-select:none;user-select:none}
-.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.block{position:absolute;top:0;right:0;width:64px;height:56px;z-index:3}
-.wm{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.18);font-weight:700;font-size:clamp(14px,3vw,28px);transform:rotate(-18deg)}
-h2,h3{margin:14px 0 6px}
 .d,small{color:var(--mut);font-size:13px}
-button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 14px;background:var(--pri);color:#fff;font-weight:600}
-button.sec{background:transparent;color:var(--text);border:1px solid var(--line);padding:6px 10px}
+small{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.player{position:relative;aspect-ratio:16/9;background:#0b0f0e;border-radius:10px;overflow:hidden;-webkit-user-select:none;user-select:none;margin-top:12px}
+.player::before{content:"";position:absolute;inset:0;margin:auto;width:30px;height:30px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}
+.block{position:absolute;top:0;right:0;width:64px;height:56px;z-index:3}
+.fs{position:absolute;top:8px;left:8px;z-index:4;padding:4px 9px;font-size:12px;background:#000a;color:#fff;border:1px solid #fff3}
+.wm{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.wm span{position:absolute;left:25%;top:45%;white-space:nowrap;transform:rotate(-18deg);color:rgba(255,255,255,.2);font-weight:700;font-size:clamp(13px,2.6vw,24px);transition:left 3s ease,top 3s ease}
+button{font:inherit;cursor:pointer;border:1px solid transparent;border-radius:8px;padding:8px 14px;background:var(--pri);color:var(--on);font-weight:600;transition:filter .15s,transform .05s}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px)}
+button.sec{background:transparent;color:var(--text);border-color:var(--line);padding:6px 11px;font-weight:500}
+button.sec:hover{background:var(--soft);filter:none}
 button.bad{color:var(--bad)}
-input,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;margin:4px 0}
-.mod{display:flex;gap:10px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer}
-.mod.on{border-color:var(--pri)}
-.mod .n{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;flex:none}
+button:disabled{opacity:.6;cursor:default}
+button.ld{position:relative;color:transparent!important;pointer-events:none}
+button.ld::after{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border:2px solid var(--on);border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;margin:4px 0}
+input:focus,select:focus{outline:2px solid var(--pri);outline-offset:0;border-color:transparent}
+.mod{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px;cursor:pointer;transition:background .15s,border-color .15s}
+.mod:hover{background:var(--soft)}
+.mod.on{border-color:var(--pri);background:var(--soft)}
+.mod .n{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;flex:none}
 .mod.done .n{background:var(--ok);color:#fff}
 .mod>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
-.tabs{display:flex;gap:8px;grid-column:1/-1}
-table{border-collapse:collapse;width:100%;font-size:13px}
-td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
-#login{max-width:340px;margin:12vh auto;padding:16px}
-#err{color:var(--bad);font-size:13px;min-height:18px}
+.tabs{display:flex;gap:8px;grid-column:1/-1;flex-wrap:wrap}
+.pg{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 4px}
+.pg.sm{height:4px;margin:5px 0 2px}
+.pg i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .4s ease}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--soft);font-size:12px}
+.hint{font-size:12px;color:var(--mut);margin:2px 0 8px}
+.empty{text-align:center;padding:40px 10px}
+.empty div{font-size:44px}
+#login{max-width:370px;margin:10vh auto;padding:24px}
+#login h1{margin-top:0;font-size:28px}
+.pw{position:relative}
+.pw button{position:absolute;right:6px;top:8px;padding:4px 8px;font-size:12px}
+#err{color:var(--bad);font-size:13px;min-height:20px;margin:4px 0}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0));z-index:100;display:grid;gap:8px;width:max-content;max-width:92vw}
+.toast{background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:var(--sh);animation:up .25s ease}
+.toast.ok{background:var(--ok);color:#fff}.toast.bad{background:var(--bad);color:#fff}
+.sk{background:linear-gradient(90deg,var(--line),var(--soft),var(--line));background-size:200% 100%;animation:sh 1.2s linear infinite;border-radius:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes sh{to{background-position:-200% 0}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
+<div id="bar"></div>
 <div id="app"></div>
+<div id="toasts" aria-live="polite"></div>
 <script>
 // ===== GANTI dengan URL Web App Apps Script Anda =====
 const API="https://script.google.com/macros/s/AKfycbyeCjxA62zZlFEfhk2fCDzVTI0Ke0vDVIMSJur55NMdh9CxeAssP61rIORK1pGdJ2dTCA/exec";
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let tk=sessionStorage.getItem('tk')||'',D=null,cs=null,ms=null,tab='kursus',ed={};
+let tk=sessionStorage.getItem('tk')||'',D=null,cs=null,ms=null,tab='kursus',ed={},busy=0,loadErr='',loginMsg='',lastSync=0;
 
-async function api(a,o={}){
-  const r=await fetch(API,{method:'POST',body:JSON.stringify({a,token:tk,...o})});
-  const j=await r.json();
-  if(!j.ok){if(j.err==='SESI'){out();throw new Error('Sesi berakhir, silakan login lagi')}throw new Error(j.err)}
-  return j;
+/* ---------- Util ---------- */
+function busyOn(){busy++;const b=$('bar');b.style.opacity=1;b.style.width='70%'}
+function busyOff(){if(--busy>0)return;const b=$('bar');b.style.width='100%';setTimeout(()=>{if(!busy){b.style.opacity=0;b.style.width='0'}},300)}
+function toast(m,t){const e=document.createElement('div');e.className='toast '+(t||'');e.textContent=m;$('toasts').append(e);setTimeout(()=>e.remove(),3200)}
+const save=()=>{try{sessionStorage.setItem('d',JSON.stringify(D))}catch(e){}};
+const sel=()=>{try{localStorage.setItem('last:'+D.me.username,JSON.stringify({cs,ms}))}catch(e){}};
+function restore(){
+  if(cs==null){try{const l=JSON.parse(localStorage.getItem('last:'+D.me.username)||'null');if(l){cs=l.cs;ms=l.ms}}catch(e){}}
+  if(cs!=null&&!D.courses.some(c=>c.id==cs)){cs=ms=null}
+  if(D.me.role==='admin'&&cs==null&&D.courses[0])cs=D.courses[0].id;
 }
-async function load(){D=(await api('data')).d;render()}
-async function go(a,o){try{await api(a,o);await load()}catch(e){alert(e.message)}}
-async function login(){
+
+/* ---------- API ---------- */
+async function api(a,o={},retry=1){
+  busyOn();
   try{
-    const j=await api('login',{username:$('u').value.trim(),password:$('p').value});
-    tk=j.token;sessionStorage.setItem('tk',tk);await load();
-  }catch(e){$('err').textContent=e.message}
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);let j;
+    try{const r=await fetch(API,{method:'POST',body:JSON.stringify({a,token:tk,...o}),signal:ctl.signal});j=await r.json()}
+    catch(e){if(retry>0&&a==='data')return await api(a,o,retry-1);throw new Error('Koneksi bermasalah. Periksa internet Anda lalu coba lagi.')}
+    finally{clearTimeout(t)}
+    if(!j.ok){if(j.err==='SESI'){out('Sesi berakhir, silakan masuk lagi.');throw new Error('Sesi berakhir, silakan masuk lagi.')}throw new Error(j.err)}
+    return j;
+  }finally{busyOff()}
 }
-function out(){sessionStorage.removeItem('tk');tk='';D=null;cs=ms=null;ed={};render()}
+async function load(){
+  try{const j=await api('data');D=j.d;lastSync=Date.now();save();restore();render()}
+  catch(e){if(!tk)return;if(!D){loadErr=e.message;render()}else toast(e.message,'bad')}
+}
+async function sync(force){
+  try{const j=await api('data');D=j.d;lastSync=Date.now();save();if(force||!/INPUT|SELECT/.test(document.activeElement?.tagName))render()}catch(e){}
+}
+function mut(fn,a,o,msg){
+  fn();save();render();
+  api(a,o).then(()=>{toast(msg||'Tersimpan','ok');sync()}).catch(e=>{toast(e.message,'bad');sync(true)});
+}
+async function login(){
+  const u=$('u').value.trim(),p=$('p').value,b=$('lb');
+  if(!u||!p){$('err').textContent='Isi username dan password.';return}
+  b.disabled=true;b.classList.add('ld');$('err').textContent='';
+  try{const j=await api('login',{username:u,password:p});tk=j.token;sessionStorage.setItem('tk',tk);loginMsg='';D=null;render();await load()}
+  catch(e){const x=$('err');if(x)x.textContent=e.message;if($('lb')){b.disabled=false;b.classList.remove('ld')}}
+}
+function out(msg){sessionStorage.removeItem('tk');sessionStorage.removeItem('d');tk='';D=null;cs=ms=null;ed={};loadErr='';loginMsg=msg||'';render()}
 
+/* ---------- Render ---------- */
 function render(){
   const A=$('app');
+  if(!tk){
+    A.innerHTML=`<div id="login" class="card"><h1>📚 Portal LMS</h1><p class="d">Masuk untuk melanjutkan belajar.</p>
+    <input id="u" placeholder="Username" aria-label="Username" autocomplete="username" autocapitalize="none" onkeydown="if(event.key==='Enter')$('p').focus()">
+    <div class="pw"><input id="p" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button type="button" class="sec" data-a="pw">Lihat</button></div>
+    <div id="err" role="alert">${esc(loginMsg)}</div><button id="lb" data-a="login" style="width:100%">Masuk</button></div>`;
+    $('u').focus();return;
+  }
   if(!D){
-    A.innerHTML=`<div id="login" class="card"><h2 style="margin-top:0">📚 Portal LMS</h2><p class="d">Masuk untuk mulai belajar.</p><input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><div id="err"></div><button onclick="login()" style="width:100%">Masuk</button></div>`;
+    A.innerHTML=loadErr
+      ?`<div class="card empty" style="max-width:420px;margin:12vh auto"><div>📡</div><h3>Data belum bisa dimuat</h3><p class="d">${esc(loadErr)}</p><div class="row" style="justify-content:center"><button data-a="retry">Coba lagi</button><button class="sec" data-a="out">Keluar</button></div></div>`
+      :`<header><b>📚 Portal LMS</b></header><div class="wrap"><div class="card"><div class="sk" style="height:30px;width:60%"></div><div class="sk" style="height:14px;width:80%;margin:12px 0"></div><div class="sk" style="aspect-ratio:16/9"></div><div class="sk" style="height:44px;margin-top:12px"></div><div class="sk" style="height:44px;margin-top:8px"></div></div><div class="card"><div class="sk" style="height:18px;width:40%"></div><div class="sk" style="height:56px;margin-top:12px"></div><div class="sk" style="height:56px;margin-top:8px"></div></div></div>`;
     return;
   }
-  const adm=D.me.role==='admin';
-  A.innerHTML=`<header><b>📚 Portal LMS</b><span>${esc(D.me.nama)} · ${adm?'Admin':'Peserta'} <button class="sec" onclick="out()">Keluar</button></span></header><div class="wrap">${adm?admin():student()}</div>`;
+  const adm=D.me.role==='admin',nocs=!adm&&!cur().c;
+  A.innerHTML=`<header><b>📚 Portal LMS</b><div class="who"><span class="av">${esc((D.me.nama||'?')[0].toUpperCase())}</span><span class="nm">${esc(D.me.nama)} · ${adm?'Admin':'Peserta'}</span><button class="sec" data-a="theme" aria-label="Ganti tema">🌓</button><button class="sec" data-a="out">Keluar</button></div></header><div class="wrap ${nocs?'nocs':''}">${adm?admin():student()}</div>`;
 }
 
 /* ---------- Peserta ---------- */
 const driveSrc=u=>{u=String(u).trim();const m=u.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/);return m?`https://drive.google.com/file/d/${m[1]||m[2]}/preview`:/^[\w-]{20,}$/.test(u)?`https://drive.google.com/file/d/${u}/preview`:u};
 const isDone=id=>D.progress.some(p=>p.moduleId==id&&(p.selesai===true||p.selesai==='TRUE'));
 const modsOf=id=>D.modules.filter(m=>m.courseId==id).sort((a,b)=>a.urutan-b.urutan);
+const pct=id=>{const m=modsOf(id);return m.length?Math.round(m.filter(x=>isDone(x.id)).length/m.length*100):0};
 
+function cur(){
+  const mine=new Set(D.access.map(a=>String(a.courseId)));
+  const my=D.courses.filter(c=>mine.has(String(c.id))),rest=D.courses.filter(c=>!mine.has(String(c.id)));
+  const c=my.find(x=>x.id==cs),mods=c?modsOf(c.id):[];
+  const m=mods.find(x=>x.id==ms)||mods.find(x=>!isDone(x.id))||mods[0];
+  if(m)ms=m.id;
+  return{my,rest,c,mods,m};
+}
+const hd=(c,mods)=>{const n=mods.filter(x=>isDone(x.id)).length,p=mods.length?Math.round(n/mods.length*100):0;return `<p class="d">${esc(c.deskripsi)}</p><div class="pg"><i style="width:${p}%"></i></div><small>${n} dari ${mods.length} modul selesai (${p}%)</small>`};
+const act=(mods,m)=>{const i=mods.indexOf(m),d=isDone(m.id);return `<div class="row"><button class="${d?'sec':''}" data-a="done" data-id="${esc(m.id)}">${d?'✓ Selesai (batalkan)':'Tandai selesai'}</button>${mods[i-1]?`<button class="sec" data-a="mod" data-id="${esc(mods[i-1].id)}">Sebelumnya</button>`:''}${mods[i+1]?`<button class="sec" data-a="mod" data-id="${esc(mods[i+1].id)}">Modul berikutnya</button>`:''}</div>`};
+const ml=(mods,m)=>mods.map((x,i)=>`<div class="mod ${x.id==m.id?'on':''} ${isDone(x.id)?'done':''}" role="button" tabindex="0" data-a="mod" data-id="${esc(x.id)}"><div class="n">${isDone(x.id)?'✓':i+1}</div><div>${esc(x.judul)}</div></div>`).join('');
+const player=m=>`<div class="player" id="pl"><iframe src="${esc(driveSrc(m.url))}" allow="autoplay;fullscreen" referrerpolicy="no-referrer" title="${esc(m.judul)}"></iframe><div class="block"></div><button class="fs" data-a="fs">Layar penuh</button><div class="wm"><span>${esc(D.me.nama)} · ${esc(D.me.username)}</span></div></div>`;
+function side(){
+  const {my,rest}=cur();
+  return `<b>Kursus saya</b>${my.map(x=>{const p=pct(x.id);return `<div class="mod ${x.id==cs?'on':''}" role="button" tabindex="0" data-a="course" data-id="${esc(x.id)}"><div class="n">📘</div><div>${esc(x.judul)}<div class="pg sm"><i style="width:${p}%"></i></div><small>${p}% selesai</small></div></div>`}).join('')||'<p class="d">Belum ada. Ambil kursus dari katalog di bawah.</p>'}
+  <h3>Katalog kursus</h3>${rest.length>4?'<input data-f=".cat" placeholder="Cari kursus…" aria-label="Cari kursus">':''}
+  ${rest.map(x=>`<div class="mod cat" style="cursor:default"><div>${esc(x.judul)}<small>${esc(x.deskripsi)}</small></div><button data-a="enroll" data-id="${esc(x.id)}">Ambil</button></div>`).join('')||'<p class="d">Semua kursus sudah diambil.</p>'}`;
+}
 function student(){
-  const mine=D.access.map(a=>String(a.courseId));
-  const my=D.courses.filter(c=>mine.includes(String(c.id))),rest=D.courses.filter(c=>!mine.includes(String(c.id)));
-  const c=my.find(x=>x.id==cs),mods=c?modsOf(c.id):[],m=mods.find(x=>x.id==ms)||mods[0];
-  let main='<p class="d">Pilih kursus Anda, atau ambil kursus dari katalog.</p>';
-  if(c){
-    const n=mods.filter(x=>isDone(x.id)).length;
-    main=`<h2 style="margin-top:0">${esc(c.judul)}</h2><p class="d">${esc(c.deskripsi)} · Selesai ${n}/${mods.length}</p>`+
-    (m?`<div class="player"><iframe src="${esc(driveSrc(m.url))}" allow="autoplay;fullscreen"></iframe><div class="block"></div><div class="wm">${esc(D.me.nama)}</div></div>
-    <h3>${esc(m.judul)}</h3><p class="d">${esc(m.deskripsi)}</p>
-    <button onclick="go('progress',{moduleId:'${m.id}',selesai:${!isDone(m.id)}})">${isDone(m.id)?'Batalkan tanda selesai':'Tandai selesai'}</button>
-    ${mods.map((x,i)=>`<div class="mod ${x.id==m.id?'on':''} ${isDone(x.id)?'done':''}" onclick="ms='${x.id}';render()"><div class="n">${isDone(x.id)?'✓':i+1}</div><div>${esc(x.judul)}</div></div>`).join('')}`:'<p class="d">Belum ada modul di kursus ini.</p>');
-  }
-  return `<main class="card">${main}</main><aside class="card"><b>Kursus saya</b>
-  ${my.map(x=>`<div class="mod ${x.id==cs?'on':''}" onclick="cs='${x.id}';ms=null;render()"><div class="n">📘</div><div>${esc(x.judul)}</div></div>`).join('')||'<p class="d">Belum ada.</p>'}
-  <h3>Katalog kursus</h3>
-  ${rest.map(x=>`<div class="mod" style="cursor:default"><div>${esc(x.judul)}<small>${esc(x.deskripsi)}</small></div><button onclick="go('enroll',{courseId:'${x.id}'})">Ambil</button></div>`).join('')||'<p class="d">Semua kursus sudah diambil.</p>'}</aside>`;
+  const {c,mods,m}=cur();
+  let main=`<div class="empty"><div>🎓</div><h2>Halo, ${esc(D.me.nama)}</h2><p class="d">Pilih kursus di daftar, atau ambil kursus baru dari katalog.</p></div>`;
+  if(c)main=`<h2 class="t0">${esc(c.judul)}</h2><div id="hd">${hd(c,mods)}</div>`+(m?`${player(m)}<h3>${esc(m.judul)}</h3><p class="d">${esc(m.deskripsi)}</p><div id="act">${act(mods,m)}</div><div id="ml">${ml(mods,m)}</div>`:'<p class="d">Belum ada modul di kursus ini.</p>');
+  return `<main class="card">${main}</main><aside class="card" id="side">${side()}</aside>`;
+}
+function paint(){ // update progres tanpa memuat ulang video
+  const {c,mods,m}=cur();if(!c||!m||!$('ml'))return render();
+  $('hd').innerHTML=hd(c,mods);$('act').innerHTML=act(mods,m);$('ml').innerHTML=ml(mods,m);$('side').innerHTML=side();
+}
+function done(id){
+  const was=isDone(id),old=D.progress;
+  D.progress=old.filter(p=>p.moduleId!=id);
+  if(!was)D.progress.push({username:D.me.username,moduleId:id,selesai:true});
+  paint();save();if(!was)toast('Modul ditandai selesai 🎉','ok');
+  api('progress',{moduleId:id,selesai:!was}).catch(e=>{D.progress=old;paint();save();toast(e.message,'bad')});
+}
+function enroll(id){
+  const old=D.access;D.access=[...old,{username:D.me.username,courseId:id}];cs=id;ms=null;sel();render();
+  api('enroll',{courseId:id}).then(()=>toast('Kursus diambil','ok')).catch(e=>{D.access=old;cs=null;render();toast(e.message,'bad')});
 }
 
 /* ---------- Admin ---------- */
 function admin(){
-  const T=(k,l)=>`<button class="${tab==k?'':'sec'}" onclick="tab='${k}';render()">${l}</button>`;
+  const T=(k,l)=>`<button class="${tab==k?'':'sec'}" data-a="tab" data-id="${k}">${l}</button>`;
   return `<div class="tabs">${T('kursus','Kursus & Modul')}${T('user','Pengguna')}${T('log','Aktivitas')}</div>`+(tab=='kursus'?aCourses():tab=='user'?aUsers():aLog());
 }
 function aCourses(){
   const c=D.courses.find(x=>x.id==cs),mods=c?modsOf(c.id):[],ec=ed.c||{},em=ed.m||{};
   return `<main class="card"><b>${c?'Modul: '+esc(c.judul):'Pilih kursus di sebelah kanan'}</b>
-  ${mods.map(m=>`<div class="mod" style="cursor:default"><div class="n">${m.urutan}</div><div>${esc(m.judul)}<small> ${esc(m.url)}</small></div><button class="sec" onclick="ed.m=D.modules.find(x=>x.id=='${m.id}');render()">Edit</button><button class="sec bad" onclick="delM('${m.id}')">Hapus</button></div>`).join('')}
-  ${c?`<h3>${em.id?'Edit':'Tambah'} modul</h3><input id="mj" placeholder="Judul modul" value="${esc(em.judul)}"><input id="md" placeholder="Deskripsi" value="${esc(em.deskripsi)}"><input id="mu" placeholder="Link Google Drive (video / PDF / PPT)" value="${esc(em.url)}"><input id="mo" type="number" placeholder="Urutan" value="${esc(em.urutan||mods.length+1)}"><button onclick="saveM()">Simpan modul</button> ${em.id?'<button class="sec" onclick="ed.m=null;render()">Batal</button>':''}`:''}</main>
+  ${mods.map(m=>`<div class="mod" style="cursor:default"><div class="n">${esc(m.urutan)}</div><div>${esc(m.judul)}<small>${esc(m.url)}</small></div><button class="sec" data-a="editM" data-id="${esc(m.id)}">Edit</button><button class="sec bad" data-a="delM" data-id="${esc(m.id)}">Hapus</button></div>`).join('')}
+  ${c?`<h3>${em.id?'Edit':'Tambah'} modul</h3><input id="mj" placeholder="Judul modul" aria-label="Judul modul" value="${esc(em.judul)}"><input id="md" placeholder="Deskripsi" aria-label="Deskripsi" value="${esc(em.deskripsi)}"><input id="mu" placeholder="Link Google Drive (video / PDF / PPT)" aria-label="Link Google Drive" value="${esc(em.url)}"><div class="hint">Atur berbagi file di Drive ke “Siapa saja yang memiliki link” agar bisa diputar peserta.</div><input id="mo" type="number" placeholder="Urutan" aria-label="Urutan" value="${esc(em.urutan||mods.length+1)}"><div class="row"><button data-a="saveM">Simpan modul</button>${em.id?'<button class="sec" data-a="cancelM">Batal</button>':''}</div>`:''}</main>
   <aside class="card"><b>Kursus</b>
-  ${D.courses.map(x=>`<div class="mod ${x.id==cs?'on':''}" onclick="cs='${x.id}';ed.m=null;render()"><div>${esc(x.judul)}<small>${modsOf(x.id).length} modul</small></div><button class="sec" onclick="event.stopPropagation();ed.c=D.courses.find(y=>y.id=='${x.id}');render()">Edit</button><button class="sec bad" onclick="event.stopPropagation();delC('${x.id}')">Hapus</button></div>`).join('')}
-  <h3>${ec.id?'Edit':'Tambah'} kursus</h3><input id="cj" placeholder="Judul kursus" value="${esc(ec.judul)}"><input id="cd" placeholder="Deskripsi" value="${esc(ec.deskripsi)}"><button onclick="saveC()">Simpan kursus</button> ${ec.id?'<button class="sec" onclick="ed.c=null;render()">Batal</button>':''}</aside>`;
+  ${D.courses.map(x=>`<div class="mod ${x.id==cs?'on':''}" role="button" tabindex="0" data-a="selC" data-id="${esc(x.id)}"><div>${esc(x.judul)}<small>${modsOf(x.id).length} modul · ${D.access.filter(a=>a.courseId==x.id).length} peserta</small></div><button class="sec" data-a="editC" data-id="${esc(x.id)}">Edit</button><button class="sec bad" data-a="delC" data-id="${esc(x.id)}">Hapus</button></div>`).join('')||'<p class="d">Belum ada kursus.</p>'}
+  <h3>${ec.id?'Edit':'Tambah'} kursus</h3><input id="cj" placeholder="Judul kursus" aria-label="Judul kursus" value="${esc(ec.judul)}"><input id="cd" placeholder="Deskripsi" aria-label="Deskripsi kursus" value="${esc(ec.deskripsi)}"><div class="row"><button data-a="saveC">Simpan kursus</button>${ec.id?'<button class="sec" data-a="cancelC">Batal</button>':''}</div></aside>`;
 }
-function saveC(){const j=$('cj').value.trim();if(!j)return;const id=ed.c?.id||'C'+Date.now().toString(36),d=$('cd').value;cs=id;ed.c=null;go('saveCourse',{id,judul:j,deskripsi:d})}
-function delC(id){if(confirm('Hapus kursus beserta semua modulnya?')){if(cs==id)cs=null;go('delCourse',{id})}}
-function saveM(){const j=$('mj').value.trim(),u=$('mu').value.trim();if(!j||!u)return alert('Judul dan link wajib diisi');const id=ed.m?.id||'M'+Date.now().toString(36),o={id,courseId:cs,judul:j,deskripsi:$('md').value,url:u,urutan:$('mo').value};ed.m=null;go('saveModule',o)}
-function delM(id){if(confirm('Hapus modul ini?'))go('delModule',{id})}
+function saveC(){
+  const j=$('cj').value.trim();if(!j)return toast('Judul kursus wajib diisi','bad');
+  const id=ed.c?.id||'C'+Date.now().toString(36),row={id,judul:j,deskripsi:$('cd').value};cs=id;ed.c=null;
+  mut(()=>{const i=D.courses.findIndex(x=>x.id==id);i<0?D.courses.push(row):D.courses[i]={...D.courses[i],...row}},'saveCourse',row);
+}
+function delC(id){
+  if(!confirm('Hapus kursus beserta semua modulnya?'))return;
+  if(cs==id)cs=null;
+  mut(()=>{D.courses=D.courses.filter(x=>x.id!=id);D.modules=D.modules.filter(m=>m.courseId!=id);D.access=D.access.filter(a=>a.courseId!=id)},'delCourse',{id},'Kursus dihapus');
+}
+function saveM(){
+  const j=$('mj').value.trim(),u=$('mu').value.trim();if(!j||!u)return toast('Judul dan link wajib diisi','bad');
+  const id=ed.m?.id||'M'+Date.now().toString(36),o={id,courseId:cs,judul:j,deskripsi:$('md').value,url:u,urutan:$('mo').value};ed.m=null;
+  mut(()=>{const i=D.modules.findIndex(x=>x.id==id),r={...o,urutan:Number(o.urutan)||0};i<0?D.modules.push(r):D.modules[i]={...D.modules[i],...r}},'saveModule',o);
+}
+function delM(id){if(confirm('Hapus modul ini?'))mut(()=>{D.modules=D.modules.filter(m=>m.id!=id)},'delModule',{id},'Modul dihapus')}
 
 function aUsers(){
   const e=ed.u||{};
-  return `<div class="card full"><table><tr><th>Username</th><th>Nama</th><th>Role</th><th>Kursus diambil</th><th></th></tr>
-  ${D.users.map(u=>`<tr><td>${esc(u.username)}</td><td>${esc(u.nama)}</td><td>${esc(u.role)}</td><td>${D.access.filter(a=>a.username==u.username).map(a=>esc(D.courses.find(c=>c.id==a.courseId)?.judul||a.courseId)).join(', ')||'-'}</td><td><button class="sec" onclick="ed.u=D.users.find(x=>x.username=='${esc(u.username)}');render()">Edit</button> <button class="sec bad" onclick="delU('${esc(u.username)}')">Hapus</button></td></tr>`).join('')}</table>
+  return `<div class="card full"><input data-f="#ut tr.u" placeholder="Cari pengguna…" aria-label="Cari pengguna"><table id="ut"><tr><th>Username</th><th>Nama</th><th>Role</th><th>Kursus diambil</th><th></th></tr>
+  ${D.users.map(u=>`<tr class="u"><td>${esc(u.username)}</td><td>${esc(u.nama)}</td><td><span class="tag">${esc(u.role)}</span></td><td>${D.access.filter(a=>a.username==u.username).map(a=>esc(D.courses.find(c=>c.id==a.courseId)?.judul||a.courseId)).join(', ')||'-'}</td><td style="white-space:nowrap"><button class="sec" data-a="editU" data-id="${esc(u.username)}">Edit</button> <button class="sec bad" data-a="delU" data-id="${esc(u.username)}">Hapus</button></td></tr>`).join('')}</table>
   <h3>${e.username?'Edit':'Tambah'} pengguna</h3>
-  <input id="uu" placeholder="Username" value="${esc(e.username)}" ${e.username?'readonly':''}><input id="up" type="password" placeholder="${e.username?'Password baru (kosongkan jika tetap)':'Password'}"><input id="un" placeholder="Nama lengkap" value="${esc(e.nama)}">
-  <select id="ur"><option value="peserta" ${e.role!='admin'?'selected':''}>Peserta</option><option value="admin" ${e.role=='admin'?'selected':''}>Admin</option></select>
-  <button onclick="saveU()">Simpan pengguna</button> ${e.username?'<button class="sec" onclick="ed.u=null;render()">Batal</button>':''}</div>`;
+  <input id="uu" placeholder="Username" aria-label="Username" value="${esc(e.username)}" ${e.username?'readonly':''}><input id="up" type="password" aria-label="Password" placeholder="${e.username?'Password baru (kosongkan jika tetap)':'Password'}" autocomplete="new-password"><input id="un" placeholder="Nama lengkap" aria-label="Nama lengkap" value="${esc(e.nama)}">
+  <select id="ur" aria-label="Role"><option value="peserta" ${e.role!='admin'?'selected':''}>Peserta</option><option value="admin" ${e.role=='admin'?'selected':''}>Admin</option></select>
+  <div class="row"><button data-a="saveU">Simpan pengguna</button>${e.username?'<button class="sec" data-a="cancelU">Batal</button>':''}</div></div>`;
 }
-function saveU(){const u=$('uu').value.trim();if(!u)return;const o={username:u,password:$('up').value,nama:$('un').value.trim()||u,role:$('ur').value};ed.u=null;go('saveUser',o)}
-function delU(u){if(confirm('Hapus pengguna '+u+'?'))go('delUser',{username:u})}
+function saveU(){
+  const u=$('uu').value.trim();if(!u)return toast('Username wajib diisi','bad');
+  if(!ed.u&&!$('up').value)return toast('Password wajib diisi untuk pengguna baru','bad');
+  const o={username:u,password:$('up').value,nama:$('un').value.trim()||u,role:$('ur').value};ed.u=null;
+  mut(()=>{const i=D.users.findIndex(x=>x.username==u),r={username:u,nama:o.nama,role:o.role};i<0?D.users.push(r):D.users[i]={...D.users[i],...r}},'saveUser',o);
+}
+function delU(u){if(confirm('Hapus pengguna '+u+'?'))mut(()=>{D.users=D.users.filter(x=>x.username!=u);D.access=D.access.filter(a=>a.username!=u)},'delUser',{username:u},'Pengguna dihapus')}
 
 function aLog(){
-  return `<div class="card full"><b>Aktivitas terbaru</b><table><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Detail</th></tr>
-  ${D.log.map(l=>`<tr><td>${esc(new Date(l.waktu).toLocaleString('id-ID'))}</td><td>${esc(l.username)}</td><td>${esc(l.aksi)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table></div>`;
+  const L=[...D.log].sort((a,b)=>new Date(b.waktu)-new Date(a.waktu)).slice(0,200);
+  return `<div class="card full"><b>Aktivitas terbaru</b><input data-f="#lt tr.l" placeholder="Cari aktivitas…" aria-label="Cari aktivitas"><table id="lt"><tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Detail</th></tr>
+  ${L.map(l=>`<tr class="l"><td>${esc(new Date(l.waktu).toLocaleString('id-ID'))}</td><td>${esc(l.username)}</td><td>${esc(l.aksi)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table></div>`;
 }
 
+/* ---------- Event (delegasi) ---------- */
+const find=(arr,k,v)=>arr.find(x=>x[k]==v);
+const ACT={
+  login,out:()=>out(),retry(){loadErr='';render();load()},
+  pw(){const p=$('p');p.type=p.type=='password'?'text':'password'},
+  theme(){const t=document.documentElement.dataset.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}},
+  course(id){cs=id;ms=null;sel();render()},
+  mod(id){ms=id;sel();render();$('pl')?.scrollIntoView({block:'nearest',behavior:'smooth'})},
+  done,enroll,
+  fs(){const p=$('pl');(p.requestFullscreen||p.webkitRequestFullscreen)?.call(p)},
+  tab(id){tab=id;render()},
+  selC(id){cs=id;ed.m=null;render()},
+  editC(id){ed.c=find(D.courses,'id',id);render()},cancelC(){ed.c=null;render()},saveC,delC,
+  editM(id){ed.m=find(D.modules,'id',id);render()},cancelM(){ed.m=null;render()},saveM,delM,
+  editU(id){ed.u=find(D.users,'username',id);render()},cancelU(){ed.u=null;render()},saveU,delU
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)ACT[t.dataset.a]?.(t.dataset.id,t)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.target.click()}});
+document.addEventListener('input',e=>{const f=e.target.dataset?.f;if(!f)return;const q=e.target.value.toLowerCase();document.querySelectorAll(f).forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(q))});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.player'))e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&Date.now()-lastSync>60000)sync()});
+// watermark berpindah posisi secara berkala
+setInterval(()=>{const s=document.querySelector('.wm span');if(s){s.style.left=(Math.random()*55)+'%';s.style.top=(10+Math.random()*75)+'%'}},12000);
+
+/* ---------- Mulai ---------- */
+if(tk){try{D=JSON.parse(sessionStorage.getItem('d')||'null');if(D)restore()}catch(e){D=null}}
 render();
-if(tk)load().catch(()=>{});
+if(tk)load();
 </script>
 </body>
 </html>
