@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal LMS</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1b2430;--mut:#667085;--line:#e3e7ee;--pri:#1f6feb;--ok:#12a150;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#171e27;--text:#e8edf3;--mut:#93a0b2;--line:#273140;--pri:#5b9bff;--ok:#3ccf7e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141a;--card:#171e27;--text:#e8edf3;--mut:#93a0b2;--line:#273140;--pri:#5b9bff;--ok:#3ccf7e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+header b{font-size:18px}
+header span{color:var(--mut);font-size:14px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;max-width:1200px;margin:20px auto;padding:0 16px}
+@media (max-width:860px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.player{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.block{position:absolute;top:0;right:0;width:64px;height:56px;z-index:3}
+.wm{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.18);font-weight:700;font-size:clamp(14px,3vw,28px);transform:rotate(-18deg);text-align:center}
+.empty{display:flex;align-items:center;justify-content:center;height:100%;color:#aaa;font-size:14px}
+h2{margin:16px 0 4px;font-size:20px}
+p.d{margin:0 0 12px;color:var(--mut);font-size:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:var(--pri);color:#fff;font-weight:600}
+button.sec{background:transparent;color:var(--text);border:1px solid var(--line)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.mod{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.mod.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,transparent)}
+.mod .n{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;flex:none}
+.mod.done .n{background:var(--ok);color:#fff}
+.mod small{color:var(--mut);display:block}
+#gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:10}
+#gate .card{width:min(360px,90vw);text-align:center}
+input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;margin:12px 0;-webkit-user-select:text;user-select:text}
+</style>
+</head>
+<body>
+<div id="gate"><div class="card"><h2 style="margin-top:0">Selamat datang di Portal LMS</h2><p class="d">Masukkan nama untuk memulai belajar.</p><input id="nm" placeholder="Nama lengkap" maxlength="40"><button onclick="start()" style="width:100%">Masuk</button></div></div>
+
+<header><b>📚 Portal LMS</b><span id="who"></span></header>
+<div class="wrap">
+  <main class="card">
+    <div class="player" id="pl"></div>
+    <h2 id="mt"></h2>
+    <p class="d" id="md"></p>
+    <button id="done" onclick="toggle()">Tandai selesai</button>
+  </main>
+  <aside class="card">
+    <b>Kursus saya</b>
+    <div class="bar"><i id="pb"></i></div>
+    <div id="list"></div>
+    <button class="sec" onclick="logout()" style="width:100%;margin-top:8px">Ganti peserta</button>
+  </aside>
+</div>
+
+<script>
+// ===== Daftar modul: tambah/ubah di sini. "drive" = ID file video Google Drive =====
+const MODULES=[
+  {t:"Modul 1: Video Pembelajaran",d:"Tonton video sampai selesai, lalu tandai selesai.",drive:"1k7hvaJsXIrYt_Iby5IiYoZcXayXSHqsJ"},
+  {t:"Modul 2: (belum diisi)",d:"Tambahkan ID video Drive di daftar MODULES.",drive:""},
+  {t:"Modul 3: (belum diisi)",d:"Tambahkan ID video Drive di daftar MODULES.",drive:""}
+];
+let cur=0,name="",done={};
+const $=id=>document.getElementById(id);
+function ld(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function start(){const v=$("nm").value.trim();if(!v)return;name=v;sv("lms_name",v);boot()}
+function logout(){try{localStorage.removeItem("lms_name")}catch(e){}location.reload()}
+function boot(){
+  name=name||ld("lms_name","");
+  if(!name)return;
+  $("gate").style.display="none";$("who").textContent="Halo, "+name;
+  done=ld("lms_done_"+name,{});render();
+}
+function render(){
+  $("list").innerHTML=MODULES.map((m,i)=>`<div class="mod ${i===cur?'on':''} ${done[i]?'done':''}" onclick="sel(${i})"><div class="n">${done[i]?'✓':i+1}</div><div>${m.t}<small>${done[i]?'Selesai':'Belum selesai'}</small></div></div>`).join("");
+  const n=Object.values(done).filter(Boolean).length;
+  $("pb").style.width=(n/MODULES.length*100)+"%";
+  const m=MODULES[cur];
+  $("mt").textContent=m.t;$("md").textContent=m.d;
+  $("done").textContent=done[cur]?"Batalkan tanda selesai":"Tandai selesai";
+  $("pl").innerHTML=m.drive
+    ?`<iframe src="https://drive.google.com/file/d/${m.drive}/preview" allow="autoplay;fullscreen"></iframe><div class="block"></div><div class="wm">${name.replace(/[<>&]/g,"")}</div>`
+    :`<div class="empty">Video belum ditambahkan</div>`;
+}
+function sel(i){cur=i;render()}
+function toggle(){done[cur]=!done[cur];sv("lms_done_"+name,done);render()}
+document.addEventListener("contextmenu",e=>e.preventDefault());
+boot();
+</script>
+</body>
+</html>
